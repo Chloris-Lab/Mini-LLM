@@ -86,7 +86,7 @@ def markdown_table(suite, rows):
             m.name,
             r["date"],
             f"{m.non_embedding_params / 1e6:.1f}M",
-            f"{m.tokens_seen / 1e9:.2f}B",
+            f"{m.tokens_seen / 1e9:.2f}B" if m.tokens_seen is not None else "unknown",
         ]
         cells += [format_cell(*r["scores"][t.name]) for t in suite.tasks]
         lines.append("| " + " | ".join(cells) + " |")
@@ -129,7 +129,9 @@ def plot_scores(suite, rows, x_attr, xlabel, out_path):
     for ax, task in zip(axes.flat, tasks):
         for family, members in families.items():
             points = sorted(
-                (getattr(r["model"], x_attr), r["scores"][task.name]) for r in members if r["scores"][task.name][0] is not None
+                (getattr(r["model"], x_attr), r["scores"][task.name])
+                for r in members
+                if r["scores"][task.name][0] is not None and getattr(r["model"], x_attr) is not None
             )
             if not points:
                 continue
@@ -187,13 +189,14 @@ def svg_chart(task, rows, x_attr):
     points = []
     for r in rows:
         value, stderr = r["scores"][task.name]
-        if value is None:
+        x = getattr(r["model"], x_attr)
+        if value is None or x is None:
             continue
         points.append(
             {
                 "family": r["model"].family,
                 "name": r["model"].name,
-                "x": float(getattr(r["model"], x_attr)),
+                "x": float(x),
                 "y": value,
                 "e": float(stderr or 0.0),
                 "date": r["date"],

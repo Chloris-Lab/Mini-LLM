@@ -139,6 +139,40 @@ def test_registry_loads_expected_models():
         load_suite("does_not_exist")
 
 
+def test_unknown_tokens_are_shown_but_not_plotted():
+    from petal.eval.registry import Model, load_suite
+    from petal.eval.report import markdown_table, svg_chart
+
+    suite = load_suite("smoke")
+    unknown = Model(
+        name="gpt2-small",
+        kind="hf",
+        family="gpt2-small",
+        params=124_337_664,
+        non_embedding_params=84_953_088,
+        tokens_seen=None,
+        pretrained="openai-community/gpt2",
+        revision="607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    )
+    known = Model(
+        name="known",
+        kind="hf",
+        family="ref",
+        params=100,
+        non_embedding_params=80,
+        tokens_seen=1_000_000_000,
+    )
+    rows = [
+        {"model": m, "date": "20260101-000000", "scores": {t.name: (0.5, 0.01) for t in suite.tasks}}
+        for m in (unknown, known)
+    ]
+    table = markdown_table(suite, rows)
+    assert "unknown" in table
+    assert "gpt2-small" in table
+    assert "gpt2-small" not in svg_chart(suite.tasks[0], rows, "tokens_seen")
+    assert "gpt2-small" in svg_chart(suite.tasks[0], rows, "non_embedding_params")
+
+
 def test_hf_target_includes_max_length():
     from petal.eval.registry import Model
     from petal.eval.runner import build_target

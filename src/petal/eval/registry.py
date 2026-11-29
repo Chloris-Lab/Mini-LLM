@@ -20,7 +20,7 @@ class Model:
     family: str
     params: int
     non_embedding_params: int
-    tokens_seen: int
+    tokens_seen: int | None
     pretrained: str | None = None
     revision: str | None = None
     max_length: int | None = None

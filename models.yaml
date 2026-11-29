@@ -50,8 +50,8 @@ models:
     revision: 607a30d783dfa663caf39e06633721c8d4cfcd7e
     params: 124337664
     non_embedding_params: 84953088
-    # WebText is 40 GB; the exact training token count was never published.
-    tokens_seen: 10000000000
+    # OpenAI never published the exact token count for WebText.
+    tokens_seen: null
 
   - name: mini-llm-150M-base
     kind: hf
