@@ -91,25 +91,40 @@ def markdown_table(suite, rows):
     return "\n".join(lines)
 
 
-REFERENCE_COLORS = ["#f472b6", "#38bdf8", "#34d399", "#fb923c", "#a78bfa", "#22d3ee", "#fb7185", "#4ade80"]
-MINI_COLORS = ["#ffd21d", "#ffe066", "#d19c00"]
+MODEL_COLORS = {
+    "petal-1-150M": "#ffd21d",
+    "petal-1-150M-base": "#ffe066",
+    "petal-1-150M-local": "#fff3a0",
+    "mini-llm-150M-base": "#d19c00",
+    "gpt2-small": "#34d399",
+    "SmolLM2-135M": "#fb923c",
+    "pythia-160m-step143000": "#1d4ed8",
+    "pythia-70m-step143000": "#60a5fa",
+    "gemma-3-270m": "#a78bfa",
+}
+FALLBACK_COLORS = ["#f472b6", "#22d3ee", "#fb7185", "#4ade80", "#e879f9"]
 
 
 def model_colors(rows):
     colors = {}
-    reference = 0
-    mini = 0
+    fallback = 0
     for r in rows:
         name = r["model"].name
         if name in colors:
             continue
-        if r["model"].group == "mini":
-            colors[name] = MINI_COLORS[mini % len(MINI_COLORS)]
-            mini += 1
-        else:
-            colors[name] = REFERENCE_COLORS[reference % len(REFERENCE_COLORS)]
-            reference += 1
+        colors[name] = MODEL_COLORS.get(name) or FALLBACK_COLORS[fallback % len(FALLBACK_COLORS)]
+        if name not in MODEL_COLORS:
+            fallback += 1
     return colors
+
+
+def legend_entries(rows, colors):
+    entries = []
+    for r in rows:
+        name = r["model"].name
+        if name not in [entry[0] for entry in entries]:
+            entries.append((name, colors[name]))
+    return entries
 
 
 def short_name(name):
@@ -168,17 +183,6 @@ def plot_scores(suite, rows, x_attr, xlabel, out_path):
                 linestyle="none",
                 markersize=6,
             )
-            dy = 8 if index % 2 == 0 else -12
-            ax.annotate(
-                short_name(model.name),
-                (px, score[0]),
-                xytext=(6, dy),
-                textcoords="offset points",
-                fontsize=7,
-                color=color,
-                ha="left",
-                va="bottom" if dy > 0 else "top",
-            )
         if known:
             left = min(known) * 0.6
             right = x_unknown * 1.6 if has_unknown else max(known) * 1.5
@@ -200,7 +204,12 @@ def plot_scores(suite, rows, x_attr, xlabel, out_path):
         ax.grid(alpha=0.5)
     for ax in list(axes.flat)[len(tasks) :]:
         ax.axis("off")
-    fig.tight_layout()
+    from matplotlib.lines import Line2D
+
+    entries = legend_entries(rows, colors)
+    handles = [Line2D([0], [0], marker="o", linestyle="none", color=color, label=short_name(name)) for name, color in entries]
+    fig.legend(handles=handles, loc="lower center", ncol=min(4, len(handles)), frameon=False, fontsize=9)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
     fig.savefig(out_path, dpi=130, facecolor="#060709")
     plt.close(fig)
     return out_path

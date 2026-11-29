@@ -170,6 +170,7 @@ def test_unknown_tokens_are_shown_and_colored():
     assert "unknown" in table
     assert "gpt2-small" in table
     colors = model_colors(rows)
+    assert colors["gpt2-small"] == "#34d399"
     assert colors[unknown.name] != colors[known.name]
 
 
