@@ -58,8 +58,8 @@ The primary metric of each task is declared in `suites/small_lm.yaml` before any
 
 The registry entries carry a `group`: `references` (the HF line-up) or `mini` (the lab's models), plus an optional `public: true` flag. `report small_lm` writes two renderings of the same runs, committed in the repository and overwritten on rerun:
 
-- `reports/small_lm_private.md` (+ `_vs_tokens.png`, `_vs_params.png`) — all registered models;
-- `reports/small_lm_public.md` (+ `_vs_tokens.png`, `_vs_params.png`) — references plus Petal (`public: true`; mini-llm, its internal alpha, is excluded).
+- `reports/private/small_lm_private.md` (+ `_vs_tokens.png`, `_vs_params.png`) — all registered models;
+- `reports/public/small_lm_public.md` (+ `_vs_tokens.png`, `_vs_params.png`) — references plus Petal (`public: true`; mini-llm, its internal alpha, is excluded).
 
 ## Reading results
 

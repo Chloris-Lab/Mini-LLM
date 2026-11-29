@@ -265,5 +265,7 @@ def build_report(suite_name, results_dir=RESULTS_DIR, reports_dir=REPORTS_DIR, r
     written = []
     for suffix, rows in views:
         if rows:
-            written.append(write_report(suite, rows, reports_dir, f"{suite.name}_{suffix}"))
+            view_dir = reports_dir / suffix
+            view_dir.mkdir(parents=True, exist_ok=True)
+            written.append(write_report(suite, rows, view_dir, f"{suite.name}_{suffix}"))
     return written[0] if written else None

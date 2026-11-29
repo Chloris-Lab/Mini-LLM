@@ -332,7 +332,7 @@ def test_build_report_always_writes_markdown_and_plots(tmp_path):
     text = out.read_text()
     assert "fake-a" in text and "fake-b" in text
     for png in ("smoke_private_vs_tokens.png", "smoke_private_vs_params.png"):
-        assert (tmp_path / "reports" / png).exists(), png
+        assert (tmp_path / "reports" / "private" / png).exists(), png
         assert png in text, png
     assert not (tmp_path / "reports" / "smoke_private.html").exists()
     assert not (tmp_path / "reports" / "history").exists()
