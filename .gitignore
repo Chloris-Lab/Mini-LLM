@@ -17,3 +17,5 @@ wheels/
 data/
 exports/
 logs/
+local.yaml
+results/*/*/*/samples/

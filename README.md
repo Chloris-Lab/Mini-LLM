@@ -20,7 +20,8 @@ budget — see
 > Training scale translates directly into output quality: base val loss drops from
 > 3.030 (70M, ~1.4B tokens) to 2.941 (150M, ~4.5B tokens) — larger models are markedly
 > more fluent and better formatted. Conformance and factual accuracy are tracked
-> continuously with [Mini-Eval](https://github.com/Chloris-Lab/Mini-Eval).
+> continuously with the [evaluation suite](https://github.com/Chloris-Lab/Documentation/tree/main/Mini-LLM/eval),
+> which runs from this repository once a checkpoint exists.
 
 **Full documentation: [Mini-LLM documentation](https://github.com/Chloris-Lab/Documentation/tree/main/Mini-LLM)**
 
@@ -38,6 +39,9 @@ uv run pretrain 300  # short smoke run
 uv run sft 1
 uv run chat
 ```
+
+On the Linux GPU server, `cloud/run.sh eval` evaluates the freshly trained assistant
+against the reference models; nothing to pull or configure.
 
 To speed up Hugging Face downloads, create a free token and export it before running
 `prep` or `sft`: `export HF_TOKEN=...`.
