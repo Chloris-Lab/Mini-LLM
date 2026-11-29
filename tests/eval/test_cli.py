@@ -33,3 +33,12 @@ def test_all_includes_unpinned_with_flag(tmp_path):
         cmd_run(args_for_run(allow_unpinned=True))
     names = [call.args[0].name for call in run_suite.call_args_list]
     assert "petal-1-150M-local" in names
+
+
+def test_run_rebuilds_report_with_suite_name(tmp_path):
+    with (
+        patch("petal.eval.runner.run_suite", return_value=tmp_path),
+        patch("petal.eval.report.build_report", return_value=tmp_path) as build_report,
+    ):
+        cmd_run(args_for_run(models=["pythia-70m-step143000"], all=False, no_report=False))
+    build_report.assert_called_once_with("smoke")
