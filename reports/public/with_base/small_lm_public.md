@@ -4,6 +4,8 @@ Zero-shot suite chosen to give signal on models under 1B parameters.
 
 Protocol v3, lm-eval 0.4.13, 0-shot. Values are the primary metric of each task with their standard error, from the latest run of each model.
 
+> The assistant is evaluated in base format, not a verdict of chat quality.
+
 | Model | Run date | Non-embedding params | Tokens seen | hellaswag (acc_norm) | arc_easy (acc_norm) | arc_challenge (acc_norm) | piqa (acc_norm) | winogrande (acc) | openbookqa (acc_norm) | sciq (acc_norm) | lambada_openai (acc) | wikitext (bits_per_byte) | gsm8k_cot_zeroshot (exact_match,flexible-extract) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | pythia-70m-step143000 | 2026-11-16 16:29:12 | 18.9M | 299.89B | 0.274 ± 0.004 | 0.352 ± 0.010 | 0.218 ± 0.012 | 0.592 ± 0.011 | 0.530 ± 0.014 | 0.254 ± 0.019 | 0.564 ± 0.016 | 0.227 ± 0.006 | 1.080 | 0.006 ± 0.002 |

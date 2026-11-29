@@ -222,7 +222,11 @@ def human_number(n):
             return f"{n / div:.4g}{suffix}"
     return f"{n:.4g}"
 
-def write_report(suite, rows, reports_dir, stem):
+BASE_MODEL_NAME = "petal-1-150M-base"
+BASE_FORMAT_NOTE = "The assistant is evaluated in base format, not a verdict of chat quality."
+
+
+def write_report(suite, rows, reports_dir, stem, with_base=False):
     tokens_png = plot_scores(suite, rows, "tokens_seen", "tokens seen", reports_dir / f"{stem}_vs_tokens.png")
     params_png = plot_scores(
         suite, rows, "non_embedding_params", "non-embedding parameters", reports_dir / f"{stem}_vs_params.png"
@@ -238,6 +242,8 @@ def write_report(suite, rows, reports_dir, stem):
         "latest run of each model.",
         "",
     ]
+    if with_base:
+        parts += [f"> {BASE_FORMAT_NOTE}", ""]
     warnings = consistency_warnings(rows)
     if warnings:
         parts += ["> **Warnings**", ">"] + [f"> - {w}" for w in warnings] + [""]
@@ -263,9 +269,17 @@ def build_report(suite_name, results_dir=RESULTS_DIR, reports_dir=REPORTS_DIR, r
         ("public", [r for r in rows_all if r["model"].group != "mini" or r["model"].public]),
     ]
     written = []
-    for suffix, rows in views:
-        if rows:
-            view_dir = reports_dir / suffix
-            view_dir.mkdir(parents=True, exist_ok=True)
-            written.append(write_report(suite, rows, view_dir, f"{suite.name}_{suffix}"))
+    for suffix, view_rows in views:
+        for variant in ("with_base", "without_base"):
+            rows = (
+                [r for r in view_rows if r["model"].name != BASE_MODEL_NAME]
+                if variant == "without_base"
+                else view_rows
+            )
+            if not rows:
+                continue
+            target = reports_dir / suffix / variant
+            target.mkdir(parents=True, exist_ok=True)
+            has_base = any(r["model"].name == BASE_MODEL_NAME for r in rows)
+            written.append(write_report(suite, rows, target, f"{suite.name}_{suffix}", with_base=has_base))
     return written[0] if written else None

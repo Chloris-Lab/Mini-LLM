@@ -306,6 +306,17 @@ def test_build_report_always_writes_markdown_and_plots(tmp_path):
             tokens_seen=2000,
             checkpoint="m.pt",
         ),
+        "petal-1-150M-base": Model(
+            name="petal-1-150M-base",
+            kind="native",
+            family="petal-1",
+            group="mini",
+            public=True,
+            params=300,
+            non_embedding_params=240,
+            tokens_seen=3000,
+            checkpoint="m.pt",
+        ),
     }
     suite = load_suite("smoke")
     for i, name in enumerate(models):
@@ -331,8 +342,17 @@ def test_build_report_always_writes_markdown_and_plots(tmp_path):
     )
     text = out.read_text()
     assert "fake-a" in text and "fake-b" in text
-    for png in ("smoke_private_vs_tokens.png", "smoke_private_vs_params.png"):
-        assert (tmp_path / "reports" / "private" / png).exists(), png
-        assert png in text, png
+    note = "The assistant is evaluated in base format, not a verdict of chat quality."
+    for view in ("private", "public"):
+        for variant in ("with_base", "without_base"):
+            directory = tmp_path / "reports" / view / variant
+            report = directory / f"smoke_{view}.md"
+            assert report.exists()
+            content = report.read_text()
+            for png in ("vs_tokens", "vs_params"):
+                assert (directory / f"smoke_{view}_{png}.png").exists()
+                assert f"smoke_{view}_{png}.png" in content
+            assert ("petal-1-150M-base" in content) == (variant == "with_base")
+            assert (note in content) == (variant == "with_base")
     assert not (tmp_path / "reports" / "smoke_private.html").exists()
     assert not (tmp_path / "reports" / "history").exists()
