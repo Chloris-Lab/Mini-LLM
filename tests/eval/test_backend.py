@@ -139,7 +139,7 @@ def test_registry_loads_expected_models():
         load_suite("does_not_exist")
 
 
-def test_unknown_tokens_are_shown_but_not_plotted():
+def test_unknown_tokens_are_shown_at_an_unknown_tick():
     from petal.eval.registry import Model, load_suite
     from petal.eval.report import markdown_table, svg_chart
 
@@ -169,7 +169,9 @@ def test_unknown_tokens_are_shown_but_not_plotted():
     table = markdown_table(suite, rows)
     assert "unknown" in table
     assert "gpt2-small" in table
-    assert "gpt2-small" not in svg_chart(suite.tasks[0], rows, "tokens_seen")
+    tokens_chart = svg_chart(suite.tasks[0], rows, "tokens_seen")
+    assert "gpt2-small" in tokens_chart
+    assert ">unknown</text>" in tokens_chart
     assert "gpt2-small" in svg_chart(suite.tasks[0], rows, "non_embedding_params")
 
 

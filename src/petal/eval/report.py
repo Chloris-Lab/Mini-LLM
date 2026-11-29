@@ -127,18 +127,50 @@ def plot_scores(suite, rows, x_attr, xlabel, out_path):
     for r in rows:
         families[r["model"].family].append(r)
     for ax, task in zip(axes.flat, tasks):
+        known_x = [
+            getattr(r["model"], x_attr)
+            for r in rows
+            if getattr(r["model"], x_attr) is not None and r["scores"][task.name][0] is not None
+        ]
+        x_unknown = max(known_x) * 10 if known_x else 1.0
+        has_unknown = False
         for family, members in families.items():
-            points = sorted(
-                (getattr(r["model"], x_attr), r["scores"][task.name])
-                for r in members
-                if r["scores"][task.name][0] is not None and getattr(r["model"], x_attr) is not None
-            )
-            if not points:
-                continue
-            xs = [p[0] for p in points]
-            ys = [p[1][0] for p in points]
-            errs = [p[1][1] or 0 for p in points]
-            ax.errorbar(xs, ys, yerr=errs, marker="o", capsize=3, label=family, color=colors[family])
+            points = []
+            unknown = []
+            for r in members:
+                score = r["scores"][task.name]
+                if score[0] is None:
+                    continue
+                x = getattr(r["model"], x_attr)
+                (unknown if x is None else points).append((x_unknown if x is None else x, score))
+            if points:
+                ax.errorbar(
+                    [p[0] for p in points],
+                    [p[1][0] for p in points],
+                    yerr=[p[1][1] or 0 for p in points],
+                    marker="o",
+                    capsize=3,
+                    label=family,
+                    color=colors[family],
+                )
+            if unknown:
+                has_unknown = True
+                ax.errorbar(
+                    [p[0] for p in unknown],
+                    [p[1][0] for p in unknown],
+                    yerr=[p[1][1] or 0 for p in unknown],
+                    marker="s",
+                    linestyle="none",
+                    capsize=3,
+                    label=f"{family} (unknown)",
+                    color=colors[family],
+                )
+        if known_x:
+            ax.set_xlim(min(known_x) * 0.7, x_unknown * 3 if has_unknown else max(known_x) * 1.4)
+        if has_unknown:
+            ticks = sorted(set(list(ax.get_xticks()) + [x_unknown]))
+            ax.set_xticks(ticks)
+            ax.set_xticklabels(["unknown" if t == x_unknown else human_number(t) for t in ticks])
         if task.chance is not None:
             ax.axhline(task.chance, linestyle="--", color="#d19c00", linewidth=1)
         ax.set_xscale("log")
@@ -187,16 +219,23 @@ def family_colors(rows):
 def svg_chart(task, rows, x_attr):
     """One SVG scatter (log x) with error bars, a chance line and native tooltips."""
     points = []
+    known_x = [
+        getattr(r["model"], x_attr)
+        for r in rows
+        if getattr(r["model"], x_attr) is not None and r["scores"][task.name][0] is not None
+    ]
+    x_unknown = max(known_x) * 10 if known_x else 1.0
     for r in rows:
         value, stderr = r["scores"][task.name]
-        x = getattr(r["model"], x_attr)
-        if value is None or x is None:
+        if value is None:
             continue
+        x = getattr(r["model"], x_attr)
         points.append(
             {
                 "family": r["model"].family,
                 "name": r["model"].name,
-                "x": float(x),
+                "x": float(x_unknown if x is None else x),
+                "unknown": x is None,
                 "y": value,
                 "e": float(stderr or 0.0),
                 "date": r["date"],
@@ -247,22 +286,32 @@ def svg_chart(task, rows, x_attr):
     for p in points:
         if p["family"] not in families:
             families.append(p["family"])
+    if any(p["unknown"] for p in points):
+        xx = X(x_unknown)
+        els.append(f'<line x1="{xx:.1f}" y1="{MT}" x2="{xx:.1f}" y2="{H - MB}" stroke="#d19c00" stroke-width="1" stroke-dasharray="4 4"/>')
+        els.append(f'<text x="{xx:.1f}" y="{H - MB + 20}" fill="#d19c00" font-size="11" text-anchor="middle">unknown</text>')
     for family in families:
         color = colors[family]
-        members = sorted((p for p in points if p["family"] == family), key=lambda p: p["x"])
+        members = sorted(
+            (p for p in points if p["family"] == family and not p["unknown"]), key=lambda p: p["x"]
+        )
         if len(members) > 1:
             path = " ".join(f"{X(p['x']):.1f},{Y(p['y']):.1f}" for p in members)
             els.append(f'<polyline points="{path}" fill="none" stroke="{color}" stroke-opacity="0.4" stroke-width="1.5"/>')
-        for p in members:
+        for p in (q for q in points if q["family"] == family):
             xx, yy = X(p["x"]), Y(p["y"])
             ye = Y(p["y"] + p["e"])
             els.append(f'<line x1="{xx:.1f}" y1="{ye:.1f}" x2="{xx:.1f}" y2="{yy + (yy - ye):.1f}" stroke="{color}" stroke-width="1.5"/>')
+            suffix = ", tokens unknown" if p["unknown"] else ""
             tooltip = html.escape(
-                f"{p['name']} — {task.name}: {p['y']:.3f} ± {p['e']:.3f} ({p['date'] or 'date unknown'})"
+                f"{p['name']} — {task.name}: {p['y']:.3f} ± {p['e']:.3f} ({p['date'] or 'date unknown'}){suffix}"
             )
-            els.append(
-                f'<circle cx="{xx:.1f}" cy="{yy:.1f}" r="5" fill="{color}" stroke="#060709" stroke-width="1.5"><title>{tooltip}</title></circle>'
+            marker = (
+                f'<rect x="{xx - 5:.1f}" y="{yy - 5:.1f}" width="10" height="10" fill="{color}" stroke="#060709" stroke-width="1.5"><title>{tooltip}</title></rect>'
+                if p["unknown"]
+                else f'<circle cx="{xx:.1f}" cy="{yy:.1f}" r="5" fill="{color}" stroke="#060709" stroke-width="1.5"><title>{tooltip}</title></circle>'
             )
+            els.append(marker)
     title = html.escape(f"{task.name} — {task.primary}")
     return (
         f'<svg viewBox="0 0 {W} {H}" role="img" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">'

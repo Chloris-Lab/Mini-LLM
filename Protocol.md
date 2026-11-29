@@ -48,8 +48,8 @@ The primary metric of each task is declared in `suites/small_lm.yaml` before any
 - `gpt2-small` is `openai-community/gpt2` (GPT-2 small, 124M parameters), pinned at
   `607a30d783dfa663caf39e06633721c8d4cfcd7e`; its native context is 1024. WebText was
   40 GB but the exact token count was never published, so `models.yaml` leaves
-  `tokens_seen` unset: the table shows `unknown` and the model is excluded from
-  the tokens plots.
+  `tokens_seen` unset: the table shows `unknown` and the tokens plots place it at a
+  dedicated `unknown` tick.
 - **Native models** are identified by the SHA-256 of the checkpoint and of `tok.json`,
   stored in `models.yaml`. A run is refused if the files on disk do not match.
 - `mini-llm-150M-base` evaluates the repository's own 150M from the Hugging Face Hub (`GautierP/MiniLLM-150M`, `base/` subfolder, pinned at `6c218a122ce1a410bbe3cf5afe4b8504ae6e8684`, `trust_remote_code: true`) — legacy 1.0 model, kept for reference. The native Petal models are **`petal-1-150M-base`** (base, `digit32k/150M/petal-1-150M-base-53375steps.pt`) and **`petal-1-150M`** (SFT-final, `digit32k/150M/petal-1-150M.pt`), each pinned by the SHA-256 of the checkpoint and of `digit32k/tok.json` in `models.yaml` — the base model for comparison with the references, the assistant for the artifact actually shipped. `petal-1-150M-local` points at the same assistant checkpoint without a sha256 pin: it is for a freshly trained model, its runs are marked provisional, and `--all` excludes it unless `--allow-unpinned` is given. The native legacy Mini checkpoints are not evaluated anymore.
