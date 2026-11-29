@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 REGISTRY_PATH = ROOT / "models.yaml"
 LOCAL_PATH = ROOT / "local.yaml"
 SUITES_DIR = ROOT / "suites"
@@ -90,14 +90,14 @@ def load_suite(name, directory=SUITES_DIR):
 
 
 def models_dir():
-    env = os.environ.get("MINI_EVAL_MODELS_DIR")
+    env = os.environ.get("PETAL_EVAL_MODELS_DIR") or os.environ.get("MINI_EVAL_MODELS_DIR")
     if env:
         return Path(env).expanduser()
     if LOCAL_PATH.exists():
         local = yaml.safe_load(LOCAL_PATH.read_text()) or {}
         if "models_dir" in local:
             return Path(local["models_dir"]).expanduser()
-    raise SystemExit("Set MINI_EVAL_MODELS_DIR or models_dir in local.yaml (see local.example.yaml)")
+    return ROOT / "models"
 
 
 def sha256_file(path):
@@ -132,7 +132,7 @@ def verify_native(model, allow_unpinned=False, base=None):
         if not allow_unpinned:
             raise SystemExit(
                 f"{model.name} has no fingerprint in models.yaml. "
-                f"Run `mini-eval fingerprint {model.name}`, copy the values, or pass --allow-unpinned for a test run."
+                f"Run `petal-eval fingerprint {model.name}`, copy the values, or pass --allow-unpinned for a local run."
             )
     elif actual != expected:
         raise SystemExit(

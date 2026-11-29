@@ -10,8 +10,8 @@ from pathlib import Path
 from lm_eval import simple_evaluate
 from lm_eval.utils import handle_non_serializable
 
-from mini_eval import PROTOCOL_VERSION
-from mini_eval.registry import RESULTS_DIR, ROOT, verify_native
+from mini_llm.eval import PROTOCOL_VERSION
+from mini_llm.eval.registry import RESULTS_DIR, ROOT, verify_native
 
 
 def git_state(path):
@@ -50,7 +50,7 @@ def build_target(model, device, batch_size, allow_unpinned):
         if model.trust_remote_code:
             args += ",trust_remote_code=True"
         return {"model": "hf", "model_args": args}, {}
-    from mini_eval.backend import NativeLM
+    from mini_llm.eval.backend import NativeLM
 
     checkpoint, fingerprints = verify_native(model, allow_unpinned)
     info = {**fingerprints, "checkpoint": model.checkpoint}
@@ -105,6 +105,7 @@ def run_suite(
         "suite": asdict(suite),
         "device": device,
         "fingerprint": fingerprints,
+        "allow_unpinned": allow_unpinned,
         "lm_eval": package_version("lm_eval"),
         "python": platform.python_version(),
         "platform": platform.platform(),

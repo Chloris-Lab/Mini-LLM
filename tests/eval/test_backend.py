@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from mini_eval.backend import ScoringLM, log_softmax
+from mini_llm.eval.backend import ScoringLM, log_softmax
 
 
 def request(*args):
@@ -90,7 +90,7 @@ def test_rolling_and_generation_run(lm):
 def test_registry_loads_expected_models():
     from pathlib import Path
 
-    from mini_eval.registry import load_registry, load_suite, native_paths
+    from mini_llm.eval.registry import load_registry, load_suite, native_paths
 
     registry = load_registry()
     assert "pythia-70m-step143000" in registry
@@ -112,21 +112,20 @@ def test_registry_loads_expected_models():
     assert all(m.pretrained and m.revision for m in registry.values() if m.kind == "hf")
     natives = [m for m in registry.values() if m.kind == "native"]
     assert natives, "no native models registered"
-    pending = {"mini-llm-40M-35096steps"}
+    local = registry["petal-1-150M-local"]
+    assert local.sha256 is None
     for m in natives:
         assert m.tokenizer_sha256, f"{m.name} has no tokenizer fingerprint"
-        if m.name not in pending:
+        if m.name != local.name:
             assert m.sha256, f"{m.name} has no checkpoint fingerprint"
-    m40 = registry["mini-llm-40M-35096steps"]
-    assert m40.params == 42_476_032
-    assert m40.non_embedding_params == 25_698_816
-    assert m40.tokens_seen == 4_600_268_800
-    assert registry["mini-llm-150M-34332steps"].tokenizer == "32k/tok.json"
-    checkpoint, tokenizer = native_paths(m40, base=Path("/data"))
-    assert checkpoint == Path("/data/32k/40M/mini-llm-base-40M-35096steps.pt")
-    assert tokenizer == Path("/data/32k/tok.json")
-    _, legacy = native_paths(registry["mini-llm-70M-22000steps"], base=Path("/data"))
-    assert legacy == Path("/data/16k/tok.json")
+    petal = registry["petal-1-150M"]
+    assert petal.public is True
+    assert petal.params == 152_596_224
+    assert petal.non_embedding_params == 127_430_400
+    assert petal.tokenizer == "digit32k/tok.json"
+    checkpoint, tokenizer = native_paths(petal, base=Path("/data"))
+    assert checkpoint == Path("/data/digit32k/150M/petal-1-150M.pt")
+    assert tokenizer == Path("/data/digit32k/tok.json")
     suite = load_suite("small_lm")
     assert suite.batch_size == 4
     assert {t.name for t in suite.tasks} >= {"hellaswag", "arc_easy", "piqa"}
@@ -135,8 +134,8 @@ def test_registry_loads_expected_models():
 
 
 def test_hf_target_includes_max_length():
-    from mini_eval.registry import Model
-    from mini_eval.runner import build_target
+    from mini_llm.eval.registry import Model
+    from mini_llm.eval.runner import build_target
 
     model = Model(
         name="hf",
@@ -159,7 +158,7 @@ def test_hf_target_includes_max_length():
 
 
 def test_verify_native_refuses_unpinned(tmp_path):
-    from mini_eval.registry import Model, fingerprint, verify_native
+    from mini_llm.eval.registry import Model, fingerprint, verify_native
 
     model = Model(
         name="x",
@@ -184,9 +183,9 @@ def test_verify_native_refuses_unpinned(tmp_path):
 def test_save_run_collect_and_report(tmp_path):
     import json
 
-    from mini_eval.registry import Model, load_suite
-    from mini_eval.report import collect, consistency_warnings, markdown_table
-    from mini_eval.runner import save_run
+    from mini_llm.eval.registry import Model, load_suite
+    from mini_llm.eval.report import collect, consistency_warnings, markdown_table
+    from mini_llm.eval.runner import save_run
 
     model = Model(
         name="fake",
@@ -226,7 +225,7 @@ def test_save_run_collect_and_report(tmp_path):
 
 
 def test_consistency_warnings_accepts_legacy_meta_key():
-    from mini_eval.report import consistency_warnings
+    from mini_llm.eval.report import consistency_warnings
 
     base = {
         "lm_eval": "0.4.13",
@@ -238,12 +237,14 @@ def test_consistency_warnings_accepts_legacy_meta_key():
     legacy = {"meta": {**base, "mini_llm_eval": {"commit": "abc", "dirty": True}}}
     assert consistency_warnings([new]) == []
     assert any("working tree" in w for w in consistency_warnings([legacy]))
+    unpinned = {"meta": {**base, "mini_eval": {"commit": "abc", "dirty": False}, "allow_unpinned": True}}
+    assert any("provisional" in w for w in consistency_warnings([unpinned]))
 
 
 def test_build_report_always_writes_markdown_and_plots(tmp_path):
-    from mini_eval.registry import Model, load_suite
-    from mini_eval.report import build_report
-    from mini_eval.runner import save_run
+    from mini_llm.eval.registry import Model, load_suite
+    from mini_llm.eval.report import build_report
+    from mini_llm.eval.runner import save_run
 
     models = {
         "fake-a": Model(
@@ -289,6 +290,6 @@ def test_build_report_always_writes_markdown_and_plots(tmp_path):
     )
     text = out.read_text()
     assert "fake-a" in text and "fake-b" in text
-    for png in ("smoke_vs_tokens.png", "smoke_vs_params.png"):
+    for png in ("smoke_private_vs_tokens.png", "smoke_private_vs_params.png"):
         assert (tmp_path / "reports" / png).exists(), png
         assert png in text, png

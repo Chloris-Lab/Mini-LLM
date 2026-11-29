@@ -8,12 +8,17 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "accelerate>=0.26.0",
     "datasets>=5.1.0",
     "huggingface-hub>=0.23",
+    "lm-eval==0.4.13",
+    "matplotlib>=3.8",
     "numpy>=2.4.6",
+    "pyyaml>=6.0",
     "safetensors>=0.4",
     "tokenizers>=0.23.3",
     "torch>=2.14.1",
+    "tqdm>=4.66",
     "transformers>=4.40",
 ]
 
@@ -26,6 +31,7 @@ sft = "mini_llm.sft:main"
 chat = "mini_llm.chat:main"
 export = "mini_llm.export:main"
 heldout = "mini_llm.heldout:main"
+petal-eval = "mini_llm.eval.cli:main"
 
 [build-system]
 requires = ["hatchling"]

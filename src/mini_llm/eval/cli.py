@@ -1,7 +1,8 @@
 import argparse
+import sys
 from dataclasses import replace
 
-from mini_eval.registry import SUITES_DIR, fingerprint, load_registry, load_suite
+from mini_llm.eval.registry import SUITES_DIR, fingerprint, load_registry, load_suite
 
 
 def cmd_list(args):
@@ -23,14 +24,14 @@ def cmd_fingerprint(args):
 
 
 def cmd_run(args):
-    from mini_eval.report import build_report
-    from mini_eval.runner import run_suite
+    from mini_llm.eval.report import build_report
+    from mini_llm.eval.runner import run_suite
 
     registry = load_registry()
     names = list(registry) if args.all else args.models
     unknown = [n for n in names if n not in registry]
     if unknown or not names:
-        raise SystemExit(f"Unknown or missing models: {unknown or 'none given'}. See `mini-eval list`.")
+        raise SystemExit(f"Unknown or missing models: {unknown or 'none given'}. See `petal-eval list`.")
     suite = load_suite(args.suite)
     if args.limit is not None:
         suite = replace(suite, limit=args.limit or None)
@@ -44,7 +45,7 @@ def cmd_run(args):
 
 
 def cmd_check(args):
-    from mini_eval.checks import run_checks
+    from mini_llm.eval.checks import run_checks
 
     model = load_registry()[args.model]
     if model.kind != "native":
@@ -53,13 +54,18 @@ def cmd_check(args):
 
 
 def cmd_report(args):
-    from mini_eval.report import build_report
+    from mini_llm.eval.report import build_report
 
     print(f"saved -> {build_report(args.suite)} (+ plots, HTML report; previous versions archived under reports/history/)")
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="mini-eval")
+    if sys.platform != "linux":
+        raise SystemExit(
+            f"petal-eval runs on the Linux GPU server only (this host is {sys.platform}): "
+            "protocol v3 numbers are produced on the pod, with CUDA and full test sets."
+        )
+    ap = argparse.ArgumentParser(prog="petal-eval")
     sub = ap.add_subparsers(dest="command", required=True)
 
     sub.add_parser("list").set_defaults(func=cmd_list)

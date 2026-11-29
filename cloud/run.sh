@@ -94,12 +94,6 @@ setup)
     echo "  or:  set HF_TOKEN on this pod (never commit it to the repo)" >&2
     echo "  token: https://huggingface.co/settings/tokens (Read is enough)" >&2
   fi
-  EVAL_DIR="${MINI_EVAL_DIR:-../Mini-Eval}"
-  if [ ! -f "$EVAL_DIR/pyproject.toml" ]; then
-    echo "Mini-Eval not found at $EVAL_DIR, cloning..."
-    git clone "${MINI_EVAL_URL:-https://github.com/Chloris-Lab/Mini-Eval.git}" "$EVAL_DIR" \
-      || { echo "Mini-Eval is required by test/eval: clone it at $EVAL_DIR or set MINI_EVAL_URL." >&2; exit 1; }
-  fi
   SIZE="$SIZE" cloud/preflight.sh
   ;;
 teacher)
@@ -107,10 +101,6 @@ teacher)
   ;;
 test)
   uv run pytest
-  EVAL_DIR="${MINI_EVAL_DIR:-../Mini-Eval}"
-  if [ -d "$EVAL_DIR" ] && [ "$(uname -s)" = "Linux" ]; then
-    (cd "$EVAL_DIR" && uv run pytest)
-  fi
   ;;
 prep)
   if [ -f data/meta.json ]; then
@@ -175,16 +165,15 @@ sft)
   echo "sft started ($SFT_EPOCHS epoch(s) on $SFT_BASE, lr $SFT_LR_MAX -> $SFT_LR_MIN, warmup $SFT_LR_WARMUP, replay $SFT_REPLAY) -> $LOGDIR/sft.log"
   ;;
 eval)
-  EVAL_DIR="${MINI_EVAL_DIR:-../Mini-Eval}"
-  default_models="mini-llm-150M-base SmolLM2-135M gemma-3-270m pythia-160m-step143000 pythia-70m-step143000"
+  default_models="petal-1-150M-local pythia-70m-step143000 pythia-160m-step143000 SmolLM2-135M gemma-3-270m"
   read -r -a MODELS <<< "${EVAL_MODELS:-$default_models}"
   check_args=""
   if [ -n "${EVAL_CHECK:-}" ]; then
-    check_args="uv run mini-eval check '${EVAL_CHECK}' --device cuda && "
+    check_args="uv run petal-eval check '${EVAL_CHECK}' --device cuda --allow-unpinned && "
   fi
-  setsid nohup bash -c "cd '$EVAL_DIR' && ${check_args}uv run mini-eval run small_lm ${MODELS[*]} --device cuda --require-clean" \
+  setsid nohup bash -c "${check_args}uv run petal-eval run small_lm ${MODELS[*]} --device cuda --allow-unpinned" \
     >"$LOGDIR/eval.log" 2>&1 < /dev/null &
-  echo "eval started (${EVAL_CHECK:-no check, default list has no native model} + ${#MODELS[@]} models, protocol v3) -> $LOGDIR/eval.log"
+  echo "eval started (${EVAL_CHECK:-no check} + ${#MODELS[@]} models, protocol v3, local checkpoint) -> $LOGDIR/eval.log"
   ;;
 status)
   nvidia-smi || true
@@ -204,13 +193,9 @@ pack)
   while IFS= read -r f; do files+=("$f"); done < <(find models -maxdepth 3 \( -name "petal-*-${SIZE}-base-*.pt" -o -name "mini-llm-base-${SIZE}-*.pt" \) ! -name '*.state.pt' ! -name '*.at*.pt' | sort)
   while IFS= read -r f; do files+=("$f"); done < <(find models -maxdepth 3 \( -name "petal-*-${SIZE}.pt" -o -name "mini-llm-assistant-${SIZE}.pt" \) | sort)
   tar -cf /workspace/export.tar "${files[@]}"
-  EVAL_DIR="${MINI_EVAL_DIR:-../Mini-Eval}"
-  if [ -d "$EVAL_DIR/results" ]; then
-    tar -rf /workspace/export.tar -C "$(dirname "$EVAL_DIR")" \
-      "$(basename "$EVAL_DIR")/results" \
-      "$(basename "$EVAL_DIR")/reports" \
-      "$(basename "$EVAL_DIR")/models.yaml"
-    echo "evals included: $(find "$EVAL_DIR/results" -name results.json | wc -l) runs"
+  if [ -d results ]; then
+    tar -rf /workspace/export.tar results reports models.yaml
+    echo "evals included: $(find results -name results.json | wc -l) runs"
   fi
   ls -lh /workspace/export.tar
   echo "runpodctl send /workspace/export.tar"

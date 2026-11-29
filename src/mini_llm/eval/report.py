@@ -5,7 +5,7 @@ import shutil
 import time
 from collections import defaultdict
 
-from mini_eval.registry import REPORTS_DIR, RESULTS_DIR, SUITES_DIR, load_registry, load_suite
+from mini_llm.eval.registry import REPORTS_DIR, RESULTS_DIR, SUITES_DIR, load_registry, load_suite
 
 
 def latest_runs(results_dir=RESULTS_DIR):
@@ -64,6 +64,8 @@ def consistency_warnings(rows):
             warnings.append(f"Runs use different values of **{label}**: {', '.join(values)}.")
     if any(r["meta"].get("mini_eval", r["meta"].get("mini_llm_eval", {})).get("dirty") is not False for r in rows):
         warnings.append("Some runs come from a modified or untracked working tree.")
+    if any(r["meta"].get("allow_unpinned") for r in rows):
+        warnings.append("Some runs evaluated a local checkpoint without a sha256 pin in models.yaml (provisional numbers).")
     if any(r["meta"]["suite"]["limit"] for r in rows):
         warnings.append("Some runs use only the first examples of each benchmark (limit set).")
     return warnings
@@ -435,7 +437,7 @@ def build_report(suite_name, results_dir=RESULTS_DIR, reports_dir=REPORTS_DIR, r
     suite = load_suite(suite_name, suites_dir)
     rows_all = collect(suite, registry, results_dir)
     if not rows_all:
-        raise SystemExit(f"No results for suite {suite.name!r}. Run `mini-eval run {suite.name} MODEL` first.")
+        raise SystemExit(f"No results for suite {suite.name!r}. Run `petal-eval run {suite.name} MODEL` first.")
     reports_dir.mkdir(parents=True, exist_ok=True)
     archive_report(suite.name, reports_dir)
     views = [
