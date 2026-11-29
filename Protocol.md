@@ -1,6 +1,6 @@
 # Evaluation protocol v3
 
-These choices are fixed so that every number in this repository is comparable with the others. Anything that changes a score changes the protocol version (`PROTOCOL_VERSION` in `src/mini_llm/eval/__init__.py`), and every model, references included, is then evaluated again.
+These choices are fixed so that every number in this repository is comparable with the others. Anything that changes a score changes the protocol version (`PROTOCOL_VERSION` in `src/petal/eval/__init__.py`), and every model, references included, is then evaluated again.
 
 **What changed in v3:** the suite gains `gsm8k_cot_zeroshot` (0-shot GSM8K — `Q: …` / `A: Let's think step by step.` prompt, greedy until the next `Q:` marker, `exact_match,flexible-extract`), the Mini line-up is reduced to a single native-equivalent model (`mini-llm-150M-base`, `GautierP/MiniLLM-150M` under `base/`, pinned at `6c218a1`), the legacy native entries are removed, and the training corpus is decontaminated with an n-gram filter before any published number is produced (see [Data preparation](#data-preparation)). The report is generated in two renderings — `_private.md` (all models) and `_public.md` (references plus the Petal release) — from the same runs, both committed in the repository.
 

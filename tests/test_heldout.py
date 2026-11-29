@@ -1,4 +1,4 @@
-from mini_llm.heldout import final_number, shape, shape_ok
+from petal.heldout import final_number, shape, shape_ok
 
 
 def test_shape_reads_lists_and_prose():

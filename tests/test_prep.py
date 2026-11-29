@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 
-from mini_llm import prep
+from petal import prep
 
 
 def test_doc_hash_is_stable_and_distinguishes_bytes():
@@ -118,7 +118,7 @@ def test_tokenizer_texts_caps_at_n_docs():
 
 
 def test_tokenizer_texts_drops_contaminated_docs():
-    from mini_llm.decontam import contamination_set_from_texts
+    from petal.decontam import contamination_set_from_texts
 
     bad = contamination_set_from_texts([" ".join(["benchmark"] * 13)], n=13)
     source = iter(

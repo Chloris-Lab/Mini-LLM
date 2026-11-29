@@ -12,9 +12,9 @@ import numpy as np
 from datasets import load_dataset
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
-from mini_llm.checkpoints import sha256_file
-from mini_llm.config import DATA_DIR, MODELS_DIR, Cfg, get_preset, tokenizer_path
-from mini_llm.decontam import contamination_set, contaminated
+from petal.checkpoints import sha256_file
+from petal.config import DATA_DIR, MODELS_DIR, Cfg, get_preset, tokenizer_path
+from petal.decontam import contamination_set, contaminated
 
 SOURCES = [
     ("HuggingFaceFW/fineweb-edu", "sample-10BT", 0.7),

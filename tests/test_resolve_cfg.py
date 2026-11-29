@@ -1,7 +1,7 @@
 import pytest
 
-from mini_llm.config import get_preset
-from mini_llm.pretrain import resolve_cfg
+from petal.config import get_preset
+from petal.pretrain import resolve_cfg
 
 
 def test_no_override_returns_preset_verbatim():

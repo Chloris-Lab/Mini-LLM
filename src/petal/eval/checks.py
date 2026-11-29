@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 from lm_eval import simple_evaluate
 
-from mini_llm.eval.backend import NativeLM
-from mini_llm.eval.registry import verify_native
+from petal.eval.backend import NativeLM
+from petal.eval.registry import verify_native
 
 SENTENCES = [
     "The sky is blue and the grass is green.",
@@ -53,7 +53,7 @@ def check_device_agreement(lm, checkpoint, device, limit=1e-2):
 
 def check_untrained(lm, device, limit=300, margin=0.05):
     import torch
-    from mini_llm.model import LLM
+    from petal.model import LLM
 
     torch.manual_seed(0)
     cfg = lm.model.c

@@ -1,4 +1,4 @@
-from mini_llm import sft
+from petal import sft
 
 
 def message(role, content):

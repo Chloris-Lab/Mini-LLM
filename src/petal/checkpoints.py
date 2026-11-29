@@ -8,8 +8,8 @@ from pathlib import Path
 import torch
 from tokenizers import Tokenizer
 
-from mini_llm.config import MODELS_DIR, Cfg, assistant_pattern, base_pattern
-from mini_llm.model import LLM
+from petal.config import MODELS_DIR, Cfg, assistant_pattern, base_pattern
+from petal.model import LLM
 
 STEPS_RE = re.compile(r"-(\d+)steps")
 RELEASE_RE = re.compile(r"^petal-\d+(?:\.\d+)*-\d+M\.pt$")

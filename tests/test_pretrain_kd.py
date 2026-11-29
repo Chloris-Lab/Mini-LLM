@@ -1,9 +1,9 @@
 import pytest
 import torch
 
-from mini_llm.config import Cfg
-from mini_llm.pretrain import kd_loss, validate_teacher
-from mini_llm.teacher import to_native_state_dict
+from petal.config import Cfg
+from petal.pretrain import kd_loss, validate_teacher
+from petal.teacher import to_native_state_dict
 
 
 def test_kd_loss_is_zero_for_equal_logits():

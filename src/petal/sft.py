@@ -10,20 +10,20 @@ import numpy as np
 import torch
 from datasets import load_dataset
 
-from mini_llm.checkpoints import (
+from petal.checkpoints import (
     load_model,
     load_tokenizer,
     read_checkpoint,
     resolve_checkpoint,
     save_checkpoint,
 )
-from mini_llm.config import DATA_DIR, model_stem, resolve_device, size_millions
-from mini_llm.pretrain import check_data_matches
-from mini_llm import math_data
-from mini_llm.identity import arithmetic_pairs, identity_pairs
-from mini_llm.prompt import DEFAULT_SYSTEM_PROMPT, build_system_prompt, format_prompt
-from mini_llm.decontam import contamination_set, contaminated
-from mini_llm.system_prompts import (
+from petal.config import DATA_DIR, model_stem, resolve_device, size_millions
+from petal.pretrain import check_data_matches
+from petal import math_data
+from petal.identity import arithmetic_pairs, identity_pairs
+from petal.prompt import DEFAULT_SYSTEM_PROMPT, build_system_prompt, format_prompt
+from petal.decontam import contamination_set, contaminated
+from petal.system_prompts import (
     MATH_SYSTEM_PROMPT,
     SYSTEM_PARAPHRASES,
     date_pairs,

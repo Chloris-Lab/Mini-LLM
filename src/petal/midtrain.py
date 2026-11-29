@@ -8,16 +8,16 @@ from contextlib import nullcontext
 import numpy as np
 import torch
 
-from mini_llm.checkpoints import (
+from petal.checkpoints import (
     load_model,
     load_tokenizer,
     read_checkpoint,
     resolve_checkpoint,
     save_checkpoint,
 )
-from mini_llm.config import DATA_DIR, MODELS_DIR, model_dir, model_stem, resolve_device, size_millions
-from mini_llm.pretrain import check_data_matches, default_batch
-from mini_llm.sft import batch_tensors, format_examples
+from petal.config import DATA_DIR, MODELS_DIR, model_dir, model_stem, resolve_device, size_millions
+from petal.pretrain import check_data_matches, default_batch
+from petal.sft import batch_tensors, format_examples
 
 REPLAY_SHARE = 0.3
 DATA_SEED = 1234

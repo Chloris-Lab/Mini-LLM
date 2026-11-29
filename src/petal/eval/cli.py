@@ -2,7 +2,7 @@ import argparse
 import sys
 from dataclasses import replace
 
-from mini_llm.eval.registry import SUITES_DIR, fingerprint, load_registry, load_suite
+from petal.eval.registry import SUITES_DIR, fingerprint, load_registry, load_suite
 
 
 def cmd_list(args):
@@ -24,8 +24,8 @@ def cmd_fingerprint(args):
 
 
 def cmd_run(args):
-    from mini_llm.eval.report import build_report
-    from mini_llm.eval.runner import run_suite
+    from petal.eval.report import build_report
+    from petal.eval.runner import run_suite
 
     registry = load_registry()
     if args.all:
@@ -52,7 +52,7 @@ def cmd_run(args):
 
 
 def cmd_check(args):
-    from mini_llm.eval.checks import run_checks
+    from petal.eval.checks import run_checks
 
     model = load_registry()[args.model]
     if model.kind != "native":
@@ -61,7 +61,7 @@ def cmd_check(args):
 
 
 def cmd_report(args):
-    from mini_llm.eval.report import build_report
+    from petal.eval.report import build_report
 
     print(f"saved -> {build_report(args.suite)} (+ plots, HTML report; previous versions archived under reports/history/)")
 

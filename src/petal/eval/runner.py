@@ -10,8 +10,8 @@ from pathlib import Path
 from lm_eval import simple_evaluate
 from lm_eval.utils import handle_non_serializable
 
-from mini_llm.eval import PROTOCOL_VERSION
-from mini_llm.eval.registry import RESULTS_DIR, ROOT, verify_native
+from petal.eval import PROTOCOL_VERSION
+from petal.eval.registry import RESULTS_DIR, ROOT, verify_native
 
 
 def git_state(path):
@@ -34,10 +34,11 @@ def package_version(name):
 
 def training_package_info():
     try:
-        import mini_llm
+        import petal
     except ImportError:
-        return {}
-    return {"version": package_version("mini-llm"), **git_state(Path(mini_llm.__file__).resolve().parents[2])}
+        import mini_llm as petal
+    version_name = package_version("petal") or package_version("mini-llm")
+    return {"version": version_name, **git_state(Path(petal.__file__).resolve().parents[2])}
 
 
 def build_target(model, device, batch_size, allow_unpinned):
@@ -50,7 +51,7 @@ def build_target(model, device, batch_size, allow_unpinned):
         if model.trust_remote_code:
             args += ",trust_remote_code=True"
         return {"model": "hf", "model_args": args}, {}
-    from mini_llm.eval.backend import NativeLM
+    from petal.eval.backend import NativeLM
 
     checkpoint, fingerprints = verify_native(model, allow_unpinned)
     info = {**fingerprints, "checkpoint": model.checkpoint}

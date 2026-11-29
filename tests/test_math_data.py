@@ -1,6 +1,6 @@
 import re
 
-from mini_llm import math_data
+from petal import math_data
 
 PLAIN = re.compile(r"^(-?\d+) ([+\-x/]) (\d+) = (-?\d+)\.$")
 CARRIED = re.compile(
@@ -144,7 +144,7 @@ def test_skill_pairs_shape():
 
 
 def test_digit_pre_tokenizer_isolates_digits():
-    from mini_llm.prep import digit_pre_tokenizer
+    from petal.prep import digit_pre_tokenizer
 
     pieces = [t for t, _ in digit_pre_tokenizer().pre_tokenize_str("abc 1234 GPT4 3,472")]
     assert "1234" not in pieces and "472" not in pieces

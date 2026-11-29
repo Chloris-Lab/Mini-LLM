@@ -1,7 +1,7 @@
 from tokenizers import Tokenizer, models as tokenizer_models
 
-from mini_llm.checkpoints import load_tokenizer, resolve_checkpoint
-from mini_llm.config import assistant_pattern
+from petal.checkpoints import load_tokenizer, resolve_checkpoint
+from petal.config import assistant_pattern
 
 
 def make_tok(path, extra=None):

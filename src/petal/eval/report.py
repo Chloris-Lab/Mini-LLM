@@ -5,7 +5,7 @@ import shutil
 import time
 from collections import defaultdict
 
-from mini_llm.eval.registry import REPORTS_DIR, RESULTS_DIR, SUITES_DIR, load_registry, load_suite
+from petal.eval.registry import REPORTS_DIR, RESULTS_DIR, SUITES_DIR, load_registry, load_suite
 
 
 def latest_runs(results_dir=RESULTS_DIR):

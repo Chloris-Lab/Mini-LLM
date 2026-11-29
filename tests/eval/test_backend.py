@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from mini_llm.eval.backend import ScoringLM, log_softmax
+from petal.eval.backend import ScoringLM, log_softmax
 
 
 def request(*args):
@@ -90,7 +90,7 @@ def test_rolling_and_generation_run(lm):
 def test_registry_loads_expected_models():
     from pathlib import Path
 
-    from mini_llm.eval.registry import load_registry, load_suite, native_paths
+    from petal.eval.registry import load_registry, load_suite, native_paths
 
     registry = load_registry()
     assert "pythia-70m-step143000" in registry
@@ -134,8 +134,8 @@ def test_registry_loads_expected_models():
 
 
 def test_hf_target_includes_max_length():
-    from mini_llm.eval.registry import Model
-    from mini_llm.eval.runner import build_target
+    from petal.eval.registry import Model
+    from petal.eval.runner import build_target
 
     model = Model(
         name="hf",
@@ -158,7 +158,7 @@ def test_hf_target_includes_max_length():
 
 
 def test_verify_native_refuses_unpinned(tmp_path):
-    from mini_llm.eval.registry import Model, fingerprint, verify_native
+    from petal.eval.registry import Model, fingerprint, verify_native
 
     model = Model(
         name="x",
@@ -183,9 +183,9 @@ def test_verify_native_refuses_unpinned(tmp_path):
 def test_save_run_collect_and_report(tmp_path):
     import json
 
-    from mini_llm.eval.registry import Model, load_suite
-    from mini_llm.eval.report import collect, consistency_warnings, markdown_table
-    from mini_llm.eval.runner import save_run
+    from petal.eval.registry import Model, load_suite
+    from petal.eval.report import collect, consistency_warnings, markdown_table
+    from petal.eval.runner import save_run
 
     model = Model(
         name="fake",
@@ -225,7 +225,7 @@ def test_save_run_collect_and_report(tmp_path):
 
 
 def test_consistency_warnings_accepts_legacy_meta_key():
-    from mini_llm.eval.report import consistency_warnings
+    from petal.eval.report import consistency_warnings
 
     base = {
         "lm_eval": "0.4.13",
@@ -242,9 +242,9 @@ def test_consistency_warnings_accepts_legacy_meta_key():
 
 
 def test_build_report_always_writes_markdown_and_plots(tmp_path):
-    from mini_llm.eval.registry import Model, load_suite
-    from mini_llm.eval.report import build_report
-    from mini_llm.eval.runner import save_run
+    from petal.eval.registry import Model, load_suite
+    from petal.eval.report import build_report
+    from petal.eval.runner import save_run
 
     models = {
         "fake-a": Model(

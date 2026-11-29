@@ -1,6 +1,6 @@
 import re
 
-from mini_llm.prompt import DEFAULT_SYSTEM_PROMPT, build_system_prompt, format_history, format_prompt
+from petal.prompt import DEFAULT_SYSTEM_PROMPT, build_system_prompt, format_history, format_prompt
 
 
 def test_format_prompt_trims_question():
@@ -18,7 +18,7 @@ def test_build_system_prompt():
 
 
 def test_current_date_reads_the_clock_on_every_call(monkeypatch):
-    from mini_llm import prompt
+    from petal import prompt
 
     days = iter(["2026-11-02", "2026-11-03"])
 
@@ -37,7 +37,7 @@ def test_current_date_reads_the_clock_on_every_call(monkeypatch):
 
 
 def test_date_pairs_answer_the_system_date():
-    from mini_llm.system_prompts import date_pairs
+    from petal.system_prompts import date_pairs
 
     pairs = date_pairs(60)
     days = set()
@@ -51,15 +51,15 @@ def test_date_pairs_answer_the_system_date():
 
 
 def test_date_pairs_are_deterministic():
-    from mini_llm.system_prompts import date_pairs
+    from petal.system_prompts import date_pairs
 
     assert date_pairs(20) == date_pairs(20)
     assert date_pairs(20) != date_pairs(20, seed=4)
 
 
 def test_prompt_builder_mixes_persona_paraphrases():
-    from mini_llm.sft import prompt_builder
-    from mini_llm.system_prompts import SYSTEM_PARAPHRASES
+    from petal.sft import prompt_builder
+    from petal.system_prompts import SYSTEM_PARAPHRASES
 
     build = prompt_builder(True, 5)
     systems = [build() for _ in range(4000)]

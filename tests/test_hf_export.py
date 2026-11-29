@@ -1,9 +1,9 @@
 import torch
 
-from mini_llm.config import Cfg
-from mini_llm.configuration_petal_llm import PetalLlmConfig
-from mini_llm.model import LLM
-from mini_llm.modeling_petal_llm import PetalLlmForCausalLM
+from petal.config import Cfg
+from petal.configuration_petal_llm import PetalLlmConfig
+from petal.model import LLM
+from petal.modeling_petal_llm import PetalLlmForCausalLM
 
 
 def tiny_cfg():
@@ -57,7 +57,7 @@ def test_save_reload_round_trip(tmp_path):
 
 
 def test_system_template_uses_the_iso_date():
-    from mini_llm.export import system_chat_template
+    from petal.export import system_chat_template
 
     template = system_chat_template()
     assert "strftime_now('%Y-%m-%d')" in template

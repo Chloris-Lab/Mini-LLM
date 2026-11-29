@@ -159,7 +159,7 @@ class NativeLM(ScoringLM):
 
     @classmethod
     def from_checkpoint(cls, path, device="cpu", batch_size=16, name=None, info=None):
-        from mini_llm.checkpoints import load_model, load_tokenizer
+        from petal.checkpoints import load_model, load_tokenizer
 
         path = Path(path)
         model, cfg = load_model(path, device)

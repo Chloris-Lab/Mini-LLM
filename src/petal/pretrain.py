@@ -10,7 +10,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from mini_llm.checkpoints import (
+from petal.checkpoints import (
     cfg_from,
     load_model,
     rank,
@@ -19,7 +19,7 @@ from mini_llm.checkpoints import (
     save_checkpoint,
     sha256_file,
 )
-from mini_llm.config import (
+from petal.config import (
     DATA_DIR,
     get_preset,
     model_dir,
@@ -28,7 +28,7 @@ from mini_llm.config import (
     size_millions,
     tokenizer_path,
 )
-from mini_llm.model import LLM
+from petal.model import LLM
 
 DATA_SEED = 1234
 EVAL_WINDOWS = 1024

@@ -1,4 +1,4 @@
-from mini_llm.sft import cap_share, supervised_tokens
+from petal.sft import cap_share, supervised_tokens
 
 
 def example(supervised, length=None):

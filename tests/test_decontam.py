@@ -1,4 +1,4 @@
-from mini_llm.decontam import (
+from petal.decontam import (
     contaminated,
     contamination_set_from_texts,
     normalize,

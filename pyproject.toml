@@ -1,7 +1,7 @@
 [project]
-name = "mini-llm"
+name = "petal"
 version = "0.2.0"
-description = "Small decoder-only language model trained end-to-end with PyTorch: BPE tokenizer, pretraining, SFT, chat, and Hugging Face export"
+description = "Small decoder-only language model trained end-to-end with PyTorch: BPE tokenizer, pretraining, SFT, chat, Hugging Face export, and evaluation"
 readme = "README.md"
 authors = [
     { name = "Chloris" }
@@ -23,19 +23,22 @@ dependencies = [
 ]
 
 [project.scripts]
-prep = "mini_llm.prep:main"
-pretrain = "mini_llm.pretrain:main"
-midtrain = "mini_llm.midtrain:main"
-teacher = "mini_llm.teacher:main"
-sft = "mini_llm.sft:main"
-chat = "mini_llm.chat:main"
-export = "mini_llm.export:main"
-heldout = "mini_llm.heldout:main"
-petal-eval = "mini_llm.eval.cli:main"
+prep = "petal.prep:main"
+pretrain = "petal.pretrain:main"
+midtrain = "petal.midtrain:main"
+teacher = "petal.teacher:main"
+sft = "petal.sft:main"
+chat = "petal.chat:main"
+export = "petal.export:main"
+heldout = "petal.heldout:main"
+petal-eval = "petal.eval.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/petal", "src/mini_llm"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

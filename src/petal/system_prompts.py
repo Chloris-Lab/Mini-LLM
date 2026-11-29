@@ -1,7 +1,7 @@
 import random
 from datetime import date
 
-from mini_llm.prompt import DEFAULT_SYSTEM_PROMPT, build_system_prompt
+from petal.prompt import DEFAULT_SYSTEM_PROMPT, build_system_prompt
 
 MATH_SYSTEM_PROMPT = "Solve the problem step by step. End with the numeric answer."
 

@@ -5,9 +5,9 @@ import torch
 from huggingface_hub import snapshot_download
 from safetensors.torch import load_file
 
-from mini_llm.checkpoints import save_checkpoint, sha256_file
-from mini_llm.config import get_preset, model_dir
-from mini_llm.model import LLM
+from petal.checkpoints import save_checkpoint, sha256_file
+from petal.config import get_preset, model_dir
+from petal.model import LLM
 
 REPO = "GautierP/MiniLLM-150M"
 REVISION = "6c218a122ce1a410bbe3cf5afe4b8504ae6e8684"

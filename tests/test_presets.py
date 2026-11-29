@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 import torch
 
-from mini_llm.config import Cfg, get_preset, resolve_device, size_millions
-from mini_llm.model import LLM
+from petal.config import Cfg, get_preset, resolve_device, size_millions
+from petal.model import LLM
 
 
 def test_preset_param_counts_frozen():
@@ -53,7 +53,7 @@ def test_size_millions_rounds_to_tens():
 def test_data_vocab_guard(tmp_path):
     import json
 
-    from mini_llm.pretrain import check_data_matches, check_ids_fit
+    from petal.pretrain import check_data_matches, check_ids_fit
 
     meta = tmp_path / "meta.json"
     tok = tmp_path / "tok.json"
@@ -90,7 +90,7 @@ def test_data_vocab_guard(tmp_path):
 
 
 def test_prefetch_propagates_exception():
-    from mini_llm.prep import prefetch
+    from petal.prep import prefetch
 
     def boom():
         yield 1

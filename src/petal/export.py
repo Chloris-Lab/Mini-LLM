@@ -4,11 +4,11 @@ from pathlib import Path
 
 import torch
 
-from mini_llm.checkpoints import load_model, load_tokenizer, resolve_checkpoint, tokenizer_file
-from mini_llm.config import MODELS_DIR
-from mini_llm.configuration_petal_llm import PetalLlmConfig
-from mini_llm.modeling_petal_llm import PetalLlmForCausalLM
-from mini_llm.prompt import DEFAULT_SYSTEM_PROMPT, format_prompt
+from petal.checkpoints import load_model, load_tokenizer, resolve_checkpoint, tokenizer_file
+from petal.config import MODELS_DIR
+from petal.configuration_petal_llm import PetalLlmConfig
+from petal.modeling_petal_llm import PetalLlmForCausalLM
+from petal.prompt import DEFAULT_SYSTEM_PROMPT, format_prompt
 
 CHAT_TEMPLATE = (
     "{% for m in messages %}"

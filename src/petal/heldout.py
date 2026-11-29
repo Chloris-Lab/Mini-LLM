@@ -3,12 +3,12 @@ import re
 
 import torch
 
-from mini_llm import math_data
-from mini_llm.chat import default_system
-from mini_llm.checkpoints import load_model, load_tokenizer, resolve_checkpoint
-from mini_llm.config import assistant_pattern, base_pattern, resolve_device
-from mini_llm.prompt import format_prompt
-from mini_llm.system_prompts import UNCERTAINTY_PAIRS, VARIATIONS, date_pairs
+from petal import math_data
+from petal.chat import default_system
+from petal.checkpoints import load_model, load_tokenizer, resolve_checkpoint
+from petal.config import assistant_pattern, base_pattern, resolve_device
+from petal.prompt import format_prompt
+from petal.system_prompts import UNCERTAINTY_PAIRS, VARIATIONS, date_pairs
 
 MAX_NEW = 32
 FORMAT_NEW = 96

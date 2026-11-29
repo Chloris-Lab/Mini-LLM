@@ -2,15 +2,15 @@ import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
-pytest.importorskip("mini_llm")
+pytest.importorskip("petal")
 
-from mini_llm.checkpoints import save_checkpoint
-from mini_llm.config import Cfg
-from mini_llm.model import LLM
+from petal.checkpoints import save_checkpoint
+from petal.config import Cfg
+from petal.model import LLM
 from test_backend import PAIRS, encode_pair, request
 
-from mini_llm.eval.backend import NativeLM, log_softmax
-from mini_llm.eval.checks import check_batch_invariance
+from petal.eval.backend import NativeLM, log_softmax
+from petal.eval.checks import check_batch_invariance
 
 
 @pytest.fixture
