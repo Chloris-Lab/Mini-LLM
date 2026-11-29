@@ -42,6 +42,17 @@ models:
     tokens_seen: 6000000000000
     max_length: 8192
 
+  - name: gpt2-small
+    kind: hf
+    group: references
+    family: gpt2-small
+    pretrained: openai-community/gpt2
+    revision: 607a30d783dfa663caf39e06633721c8d4cfcd7e
+    params: 124337664
+    non_embedding_params: 84953088
+    # WebText is 40 GB; the exact training token count was never published.
+    tokens_seen: 10000000000
+
   - name: mini-llm-150M-base
     kind: hf
     group: mini

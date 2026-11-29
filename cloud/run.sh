@@ -165,7 +165,7 @@ sft)
   echo "sft started ($SFT_EPOCHS epoch(s) on $SFT_BASE, lr $SFT_LR_MAX -> $SFT_LR_MIN, warmup $SFT_LR_WARMUP, replay $SFT_REPLAY) -> $LOGDIR/sft.log"
   ;;
 eval)
-  default_models="petal-1-150M-local pythia-70m-step143000 pythia-160m-step143000 SmolLM2-135M gemma-3-270m"
+  default_models="petal-1-150M-local pythia-70m-step143000 pythia-160m-step143000 SmolLM2-135M gemma-3-270m gpt2-small"
   read -r -a MODELS <<< "${EVAL_MODELS:-$default_models}"
   check_args=""
   if [ -n "${EVAL_CHECK:-}" ]; then

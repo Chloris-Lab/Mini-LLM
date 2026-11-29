@@ -109,6 +109,12 @@ def test_registry_loads_expected_models():
     assert gemma.params == 268_098_176
     assert gemma.non_embedding_params == 100_326_016
     assert gemma.max_length == 8192
+    gpt2 = registry["gpt2-small"]
+    assert gpt2.kind == "hf"
+    assert gpt2.pretrained == "openai-community/gpt2"
+    assert gpt2.revision == "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+    assert gpt2.params == 124_337_664
+    assert gpt2.non_embedding_params == 84_953_088
     assert all(m.pretrained and m.revision for m in registry.values() if m.kind == "hf")
     natives = [m for m in registry.values() if m.kind == "native"]
     assert natives, "no native models registered"
