@@ -1,6 +1,6 @@
 # Evaluation protocol v3
 
-These choices are fixed so that every number in this repository is comparable with the others. Anything that changes a score changes the protocol version (`PROTOCOL_VERSION` in `src/mini_eval/__init__.py`), and every model, references included, is then evaluated again.
+These choices are fixed so that every number in this repository is comparable with the others. Anything that changes a score changes the protocol version (`PROTOCOL_VERSION` in `src/mini_llm/eval/__init__.py`), and every model, references included, is then evaluated again.
 
 **What changed in v3:** the suite gains `gsm8k_cot_zeroshot` (0-shot GSM8K — `Q: …` / `A: Let's think step by step.` prompt, greedy until the next `Q:` marker, `exact_match,flexible-extract`), the Mini line-up is reduced to a single native-equivalent model (`mini-llm-150M-base`, `GautierP/MiniLLM-150M` under `base/`, pinned at `6c218a1`), the legacy native entries are removed, and the training corpus is decontaminated with an n-gram filter before any published number is produced (see [Data preparation](#data-preparation)). The report is generated in two renderings — `_private.md` (all models) and `_public.md` (references plus the Petal release) — from the same runs, both committed in the repository.
 
@@ -15,7 +15,7 @@ These choices are fixed so that every number in this repository is comparable wi
 | Decoding  | Greedy, for the few generative uses                 | Deterministic                                                                                    |
 | Device    | `cuda`, on the Linux GPU server; recorded in every run | The code refuses to run on macOS, so no local numbers can enter the results                    |
 | Context   | Model-native (up to 8192)                           | v1 capped SmolLM2-135M at 2048 because the eval machine could not fit its native 8192           |
-| Batch     | 4                                                   | Memory-safe at 8192 tokens; batch size must not change scores anyway (checked by `mini-eval check`) |
+| Batch     | 4                                                   | Memory-safe at 8192 tokens; batch size must not change scores anyway (checked by `petal-eval check`) |
 
 ## Suite `small_lm`
 
@@ -47,7 +47,7 @@ The primary metric of each task is declared in `suites/small_lm.yaml` before any
   size of 4 is memory-safe at.
 - **Native models** are identified by the SHA-256 of the checkpoint and of `tok.json`,
   stored in `models.yaml`. A run is refused if the files on disk do not match.
-- `mini-llm-150M-base` evaluates the repository's own 150M from the Hugging Face Hub (`GautierP/MiniLLM-150M`, `base/` subfolder, pinned at `6c218a122ce1a410bbe3cf5afe4b8504ae6e8684`, `trust_remote_code: true`) — legacy 1.0 model, kept for reference. The mini models of this protocol are the native **`petal-1-150M`** (base, `digit32k/150M/petal-1-150M-base-53375steps.pt`) and **`petal-1-150M-assistant`** (SFT-final, `digit32k/150M/petal-1-150M.pt`), each pinned by the SHA-256 of the checkpoint and of `digit32k/tok.json` in `models.yaml` — the base model for comparison with the references, the assistant for the artifact actually shipped. The native legacy Mini checkpoints are not evaluated anymore.
+- `mini-llm-150M-base` evaluates the repository's own 150M from the Hugging Face Hub (`GautierP/MiniLLM-150M`, `base/` subfolder, pinned at `6c218a122ce1a410bbe3cf5afe4b8504ae6e8684`, `trust_remote_code: true`) — legacy 1.0 model, kept for reference. The native Petal models are **`petal-1-150M-base`** (base, `digit32k/150M/petal-1-150M-base-53375steps.pt`) and **`petal-1-150M`** (SFT-final, `digit32k/150M/petal-1-150M.pt`), each pinned by the SHA-256 of the checkpoint and of `digit32k/tok.json` in `models.yaml` — the base model for comparison with the references, the assistant for the artifact actually shipped. `petal-1-150M-local` points at the same assistant checkpoint without a sha256 pin: it is for a freshly trained model, its runs are marked provisional, and `--all` excludes it unless `--allow-unpinned` is given. The native legacy Mini checkpoints are not evaluated anymore.
 - Every model runs at its **native context length**, or at 8192 tokens when its native context is wider (`gemma-3-270m`); the value is recorded in the run metadata.
 - Size is described by **non-embedding parameters** as well as total parameters, because embeddings are a very different share of the total from one model to another.
 
@@ -82,7 +82,7 @@ comes from the filter at ingestion, not from a post-hoc scan.
 ## Before trusting a number
 
 1. **Reproduce a published result** with the Hugging Face path (for example Pythia-70M on HellaSwag) and compare it with the values in the model card or paper. A mismatch points to a configuration error.
-2. Run `mini-eval check MODEL --device cuda` on every native model: batch size must not change scores, cuda must agree with cpu within tolerance, and an untrained model must stay near chance.
+2. Run `petal-eval check MODEL --device cuda` on every native model: batch size must not change scores, cuda must agree with cpu within tolerance, and an untrained model must stay near chance.
 3. Run reported numbers with `--require-clean`, from a committed working tree, on the server.
 
 ## Known gaps

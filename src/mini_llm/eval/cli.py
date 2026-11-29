@@ -28,7 +28,14 @@ def cmd_run(args):
     from mini_llm.eval.runner import run_suite
 
     registry = load_registry()
-    names = list(registry) if args.all else args.models
+    if args.all:
+        names = [
+            name
+            for name, model in registry.items()
+            if args.allow_unpinned or model.kind != "native" or model.sha256
+        ]
+    else:
+        names = args.models
     unknown = [n for n in names if n not in registry]
     if unknown or not names:
         raise SystemExit(f"Unknown or missing models: {unknown or 'none given'}. See `petal-eval list`.")

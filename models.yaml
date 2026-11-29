@@ -57,7 +57,7 @@ models:
   # Petal 1 150M (native model evaluated; replaces the 1.0 teacher in the
   # line-up). Petal is the public release, so its two checkpoints are flagged
   # `public: true` and appear in the `_public` report views; mini-llm-150M is
-  # the internal alpha and stays private. The two sha256 fields are pinned by `mini-eval fingerprint`
+  # the internal alpha and stays private. The two sha256 fields are pinned by `petal-eval fingerprint`
   # before the first run.
   - name: petal-1-150M-base
     kind: native
