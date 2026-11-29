@@ -56,10 +56,10 @@ The primary metric of each task is declared in `suites/small_lm.yaml` before any
 - Every model runs at its **native context length**, or at 8192 tokens when its native context is wider (`gemma-3-270m`); the value is recorded in the run metadata.
 - Size is described by **non-embedding parameters** as well as total parameters, because embeddings are a very different share of the total from one model to another.
 
-The registry entries carry a `group`: `references` (the HF line-up) or `mini` (the lab's models), plus an optional `public: true` flag. `report small_lm` writes two renderings of the same runs, committed in the repository and archiving together on rerun:
+The registry entries carry a `group`: `references` (the HF line-up) or `mini` (the lab's models), plus an optional `public: true` flag. `report small_lm` writes two renderings of the same runs, committed in the repository and overwritten on rerun:
 
-- `reports/small_lm_private.md` (+ `_vs_tokens.png`, `_vs_params.png`, `.html`) — all registered models;
-- `reports/small_lm_public.md` (+ same suffixes) — references plus Petal (`public: true`; mini-llm, its internal alpha, is excluded).
+- `reports/small_lm_private.md` (+ `_vs_tokens.png`, `_vs_params.png`) — all registered models;
+- `reports/small_lm_public.md` (+ `_vs_tokens.png`, `_vs_params.png`) — references plus Petal (`public: true`; mini-llm, its internal alpha, is excluded).
 
 ## Reading results
 

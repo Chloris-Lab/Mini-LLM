@@ -139,9 +139,9 @@ def test_registry_loads_expected_models():
         load_suite("does_not_exist")
 
 
-def test_unknown_tokens_are_shown_at_an_unknown_tick():
+def test_unknown_tokens_are_shown_and_colored():
     from petal.eval.registry import Model, load_suite
-    from petal.eval.report import markdown_table, svg_chart
+    from petal.eval.report import markdown_table, model_colors
 
     suite = load_suite("smoke")
     unknown = Model(
@@ -169,10 +169,8 @@ def test_unknown_tokens_are_shown_at_an_unknown_tick():
     table = markdown_table(suite, rows)
     assert "unknown" in table
     assert "gpt2-small" in table
-    tokens_chart = svg_chart(suite.tasks[0], rows, "tokens_seen")
-    assert "gpt2-small" in tokens_chart
-    assert ">unknown</text>" in tokens_chart
-    assert "gpt2-small" in svg_chart(suite.tasks[0], rows, "non_embedding_params")
+    colors = model_colors(rows)
+    assert colors[unknown.name] != colors[known.name]
 
 
 def test_hf_target_includes_max_length():
@@ -335,3 +333,5 @@ def test_build_report_always_writes_markdown_and_plots(tmp_path):
     for png in ("smoke_private_vs_tokens.png", "smoke_private_vs_params.png"):
         assert (tmp_path / "reports" / png).exists(), png
         assert png in text, png
+    assert not (tmp_path / "reports" / "smoke_private.html").exists()
+    assert not (tmp_path / "reports" / "history").exists()

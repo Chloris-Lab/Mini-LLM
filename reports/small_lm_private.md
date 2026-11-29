@@ -22,5 +22,3 @@ Protocol v3, lm-eval 0.4.13, 0-shot. Values are the primary metric of each task 
 ## Score against non-embedding parameters
 
 ![](small_lm_private_vs_params.png)
-
-Previous versions of this report (with their plots) are archived under `history/small_lm/`, sorted by generation date. An interactive version with tooltips lives in [small_lm_private.html](small_lm_private.html).
