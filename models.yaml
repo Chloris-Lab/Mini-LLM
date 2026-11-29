@@ -1,0 +1,85 @@
+models:
+  - name: pythia-70m-step143000
+    kind: hf
+    group: references
+    family: pythia-70m
+    pretrained: EleutherAI/pythia-70m
+    revision: step143000
+    params: 70426624
+    non_embedding_params: 18915328
+    tokens_seen: 299892736000
+
+  - name: pythia-160m-step143000
+    kind: hf
+    group: references
+    family: pythia-160m
+    pretrained: EleutherAI/pythia-160m
+    revision: step143000
+    params: 162322944
+    non_embedding_params: 85056000
+    tokens_seen: 299892736000
+
+  - name: SmolLM2-135M
+    kind: hf
+    group: references
+    family: SmolLM2-135M
+    pretrained: HuggingFaceTB/SmolLM2-135M
+    revision: 93efa2f097d58c2a74874c7e644dbc9b0cee75a2
+    # Protocol v3: runs at its native 8192-token context on the GPU server
+    # (v1 capped it at 2048 because the eval machine could not fit 8192).
+    params: 134515008
+    non_embedding_params: 106203456
+    tokens_seen: 2000000000000
+
+  - name: gemma-3-270m
+    kind: hf
+    group: references
+    family: gemma-3-270m
+    pretrained: google/gemma-3-270m
+    revision: 9b0cfec892e2bc2afd938c98eabe4e4a7b1e0ca1
+    params: 268098176
+    non_embedding_params: 100326016
+    tokens_seen: 6000000000000
+    max_length: 8192
+
+  - name: mini-llm-150M-base
+    kind: hf
+    group: mini
+    family: mini-llm-150M
+    pretrained: GautierP/MiniLLM-150M
+    subfolder: base
+    trust_remote_code: true
+    revision: 6c218a122ce1a410bbe3cf5afe4b8504ae6e8684
+    params: 152596224
+    non_embedding_params: 127430400
+    tokens_seen: 4499963904
+
+  # Petal 1 150M (native model evaluated; replaces the 1.0 teacher in the
+  # line-up). Petal is the public release, so its two checkpoints are flagged
+  # `public: true` and appear in the `_public` report views; mini-llm-150M is
+  # the internal alpha and stays private. The two sha256 fields are pinned by `mini-eval fingerprint`
+  # before the first run.
+  - name: petal-1-150M-base
+    kind: native
+    group: mini
+    public: true
+    family: petal-1
+    checkpoint: digit32k/150M/petal-1-150M-base-53375steps.pt
+    tokenizer: digit32k/tok.json
+    sha256: f660bf1480a04f92cf258030d852e4e2cebef3836bf372d1edb120f2c4b2aad9
+    tokenizer_sha256: 32d8c68e068683af042b9b3fb9de7df2a3e1ba2d4fde0d58b6eda59917aaca99
+    params: 152596224
+    non_embedding_params: 127430400
+    tokens_seen: 6995968000
+  - name: petal-1-150M
+    kind: native
+    group: mini
+    public: true
+    family: petal-1
+    checkpoint: digit32k/150M/petal-1-150M.pt
+    tokenizer: digit32k/tok.json
+    sha256: fd1273015e04a422a669aa85bc5971d0464e3d766b71142ac2d01cdf2f6f5df4
+    tokenizer_sha256: 32d8c68e068683af042b9b3fb9de7df2a3e1ba2d4fde0d58b6eda59917aaca99
+    params: 152596224
+    non_embedding_params: 127430400
+    tokens_seen: 6995968000
